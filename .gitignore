@@ -1,0 +1,24 @@
+# Data (never commit)
+data/raw/
+data/processed/
+
+# Results and tracking
+results/
+mlruns/
+wandb/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Models and secrets
+*.pt
+*.pth
+*.ckpt
+.env
+
+# OS
+.DS_Store
