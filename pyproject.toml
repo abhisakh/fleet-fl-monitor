@@ -11,6 +11,7 @@ requires-python = ">=3.11,<3.14"
 dependencies = [
     "flwr[simulation]==1.35.0",
     "numpy>=2.0.2,<3",
+    "pandas>=2.2.3",
 ]
 
 [project.optional-dependencies]
@@ -23,6 +24,7 @@ py-modules = []  # no installable package yet; code is added from Step 1
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src"]
 addopts = "-ra"
 
 # Step 0 pins only what Step 0 needs. Add torch, pandas and others in the step
