@@ -1,8 +1,0 @@
-README.md
-pyproject.toml
-fleet_fl_monitor.egg-info/PKG-INFO
-fleet_fl_monitor.egg-info/SOURCES.txt
-fleet_fl_monitor.egg-info/dependency_links.txt
-fleet_fl_monitor.egg-info/requires.txt
-fleet_fl_monitor.egg-info/top_level.txt
-tests/test_smoke.py
