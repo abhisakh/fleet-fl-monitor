@@ -27,9 +27,10 @@ Decided by the project owner:
 - No HMAC or audit-trail encryption in this project. Do not claim encryption.
 - Target folder: `/Users/abhisakhsarma/Software_Engineering/DSR/FL`.
 - Framework: Flower (simulation for experiments, Docker Compose for the deployment demo). Confirmed 2026-11-08. Reasons: FedDebug baseline exists in Flower [4]; same app runs in simulation and deployment. Alternatives considered and not chosen: FedML (no FedDebug baseline), NVIDIA FLARE (not researched).
+- Framing A: the monitoring layer is the contribution; the federated network is the testbed. Confirmed 2026-11-08. The network is built stepwise (Steps 1 to 5), kept standard and reproducible; success is judged on the layer (Steps 7 and 8).
 
 Proposed, not yet confirmed (confirm before building):
-- Framing A: the monitoring layer is the contribution; the federated network is the testbed.
+- (none at the moment)
 
 Considered and not chosen (keep as notes):
 - Finance/AML with IBM AMLworld: strongest buyer evidence, but cross-bank graph patterns are hard for weights-only FL.
@@ -65,7 +66,7 @@ Two layers:
 
 - **C-MAPSS:** FD001 to FD004 as four nodes (different operating conditions and fault modes). Starting window: 80 cycles (as in [2]). Split by engine unit, not by random rows, to avoid leakage (design choice; confirm).
 - **SCANIA Component X:** use as the realism check after the pipeline works. **UNVERIFIED:** the exact prediction task and how to form fleets; read the data article [1] first. Variables are anonymized. Download is large (about 1.5 GiB).
-- Raw data stays out of git. See `data/README.md` for sources and licences. SCANIA is CC BY 4.0. **UNVERIFIED:** NASA terms of use.
+- Raw data stays out of git. See `data/README.md` for sources and licences. SCANIA is CC BY 4.0. NASA C-MAPSS: the catalog record lists public access but no licence information (checked 2026-11-08), so treat it as no explicit licence: do not redistribute the data or derived datasets (see `data/README.md`).
 
 ## 6. Stepwise build and tests
 
@@ -123,7 +124,7 @@ Competition check done: basic FL monitoring exists; the differentiator must be t
 
 [6] T. Lindgren, O. Steinert, O. Andersson Reyna, Z. Kharazian, and S. Magnusson, "SCANIA Component X dataset" (Version 3) [Data set], Scania CV AB; Swedish National Data Service, 2025. https://doi.org/10.5878/bnh5-ka77 (CC BY 4.0)
 
-[7] NASA Prognostics Center of Excellence, "CMAPSS jet engine simulated data" [Data set], NASA Open Data Portal. https://data.nasa.gov/dataset/cmapss-jet-engine-simulated-data (UNVERIFIED: terms of use; accessed 2026-11-07)
+[7] NASA Prognostics Center of Excellence, "CMAPSS jet engine simulated data" [Data set], NASA Open Data Portal. https://data.nasa.gov/dataset/cmapss-jet-engine-simulated-data (Catalog record lists public access and no licence information, checked 2026-11-08; download file `CMAPSSData.zip`.)
 
 [8] R. O. Jarczewski, G. U. Talasso, L. Villas, and A. M. de Souza, "Agentic federated learning: The future of distributed training orchestration," arXiv:2604.04895, 2026 (preprint).
 
@@ -149,3 +150,8 @@ Rule: this file is the shared reference for every Claude account working on the 
 - 2026-11-08: Step 0 run on owner's Mac (Python 3.12.8, fresh venv): install OK; Flower pin, Python range and numpy tests passed. The git-tracking test failed only because the folder was not yet a git repository; the test now skips with a message in that case. Still open for Step 0: `git init` and first commit, rerun `pytest` (expect 3 passed, then 4 passed once a repo exists), generate `requirements-lock.txt`, first green CI run on GitHub.
 - 2026-11-08: Step 0 local result: `pytest` 4 passed (Python 3.12.8, Flower 1.35.0, git repo present). Two DeprecationWarnings from typer/click inside Flower's dependencies; harmless, not our code. (`requirements-lock.txt` committed; no editable-install line in it). Next: confirm Framing A (section 2), then Step 1 (data download scripts, C-MAPSS loader, windowing, per-node splits).
 - 2026-11-08: Step 0 DONE. Repo pushed to GitHub; CI run succeeded (owner reports two warnings, same typer/click deprecations as locally); `.egg-info` removed from git and `*.egg-info/`, `build/`, `dist/` added to `.gitignore`. Exit criterion met: clean install, `pytest` passes, no data tracked in git. Next: confirm Framing A, then Step 1.
+- 2026-11-08: Layout note. `data/` at the repo root holds data files and notes (raw and processed data not committed). The code that downloads and prepares data lives in `src/loader/` (renamed from `src/data/` to avoid two folders called `data`). At the time of this entry the folder on disk was still spelled `losder` (typo); owner to rename it to `loader` with `git mv src/losder src/loader`. Check the spelling before writing code there.
+- 2026-11-08: Framing A confirmed by the owner (section 2): the monitoring layer is the contribution, the federated network is the testbed, built stepwise. No open items in section 2. Next: Step 1 in sub-steps (1a NASA terms-of-use check and download script, 1b FD001 loader with row-count check, 1c RUL labels on a toy case, 1d windowing and split by engine unit, 1e FD002 to FD004 as four nodes).
+- 2026-11-08: Step 1a (terms): NASA C-MAPSS catalog record lists public access and no licence information; rule set to keep data out of git and not redistribute data or derived datasets (`data/README.md`, section 5, reference [7] updated). Owner will download `CMAPSSData.zip` manually into `data/raw/cmapss/`. Not yet done: the download itself, and the `src/losder` -> `src/loader` rename (still misspelled on disk at last check). Next: 1b, FD001 loader with row-count check, once the files are in place.
+- 2026-11-08: Data files received at `data/CMAPSSData/` (12 data files FD001 to FD004 train/test/RUL, plus NASA `readme.txt` and the PHM08 PDF). All expected files present. PROBLEM: that location is NOT covered by `.gitignore` (only `data/raw/` and `data/processed/` are). Fix: move to `data/raw/cmapss/`; check `git ls-files data` and untrack if committed. The smoke test now fails if anything under `data/` except `data/README.md` is tracked. NASA `readme.txt` seems to swap the FD004 train/test engine counts (248/249); trust the loader's counts, check with `wc`/unique unit ids.
+- 2026-11-08: Correction to the previous data entry: the owner moved the data to `data/raw/` (git-ignored), so the ignore problem is resolved. The 14 files are identical in size to the earlier listing. The folder is spelled `data/raw/cmapass` (typo; intended `cmapss`, as in `data/README.md`). Code must use whichever spelling is on disk; rename to `cmapss` preferred. `src/losder` was also still misspelled at this check.

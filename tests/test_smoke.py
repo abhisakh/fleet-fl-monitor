@@ -38,10 +38,11 @@ def test_no_data_tracked_in_git():
     if inside.returncode != 0:
         pytest.skip("not a git repository yet (run `git init`)")
     out = subprocess.run(
-        ["git", "ls-files", "data/raw", "data/processed"],
+        ["git", "ls-files", "data"],
         cwd=REPO_ROOT,
         capture_output=True,
         text=True,
         check=True,
-    ).stdout.strip()
-    assert out == "", f"data files are tracked in git:\n{out}"
+    ).stdout.splitlines()
+    tracked = [p for p in out if p != "data/README.md"]
+    assert tracked == [], f"data files are tracked in git:\n{tracked}"
