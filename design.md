@@ -1,6 +1,6 @@
 # Design: Human-approved monitoring layer for federated fleet predictive maintenance
 
-Last updated: 2026-11-08. Status: planning, no code written yet.
+Last updated: 2026-11-08. Status: planning; Step 0 (repo skeleton) done, no project code yet.
 
 ## 0. How to use this file
 
@@ -86,6 +86,8 @@ Do steps in order. Do not start a step until the previous step's tests pass. Ste
 | 10 SCANIA | Same pipeline on SCANIA | Report as a realism check, with the limits stated |
 | 11 Business check (parallel) | 5 interviews, one-page value estimate | Decision rule set in advance: pain at 3 or more of 5 means "prototype"; otherwise "engineering showcase" |
 
+**Step status:** Step 0 done (2026-11-08). Steps 1 to 11 not started.
+
 Optional, only after step 8: tree models with model-agnostic signals (validation recall on a probe set, mean predicted score, participation); a LangGraph agent for explanations; differential privacy.
 
 ## 7. Risks and honest limits
@@ -145,4 +147,5 @@ Rule: this file is the shared reference for every Claude account working on the 
 - 2026-11-08: Flower confirmed as the framework (section 2); licence and version notes added to section 7. Framing A still unconfirmed. Next: Step 0 (pin Flower version from PyPI at that time, Python 3.11+).
 - 2026-11-08: Step 0 files written, NOT yet verified: `pyproject.toml` (flwr[simulation]==1.35.0, Python >=3.11,<3.14, only numpy and pytest otherwise), `tests/test_smoke.py` (Python range, Flower pin, numpy, no data tracked in git), `.github/workflows/ci.yml` (Python 3.12). Flower 1.35.0 was the latest release shown on PyPI at the time; compatibility of 1.35.0 with Python 3.13 and with the FedDebug baseline is unchecked. Step 0 exit criterion (clean clone installs, `pytest` passes, CI green) still needs a run on the owner's machine. Next: run it, then generate `requirements-lock.txt` from the clean environment.
 - 2026-11-08: Step 0 run on owner's Mac (Python 3.12.8, fresh venv): install OK; Flower pin, Python range and numpy tests passed. The git-tracking test failed only because the folder was not yet a git repository; the test now skips with a message in that case. Still open for Step 0: `git init` and first commit, rerun `pytest` (expect 3 passed, then 4 passed once a repo exists), generate `requirements-lock.txt`, first green CI run on GitHub.
-- 2026-11-08: Step 0 local result: `pytest` 4 passed (Python 3.12.8, Flower 1.35.0, git repo present). Two DeprecationWarnings from typer/click inside Flower's dependencies; harmless, not our code. Still open for Step 0: confirm the repo is pushed to GitHub, first green CI run, and `requirements-lock.txt` committed.
+- 2026-11-08: Step 0 local result: `pytest` 4 passed (Python 3.12.8, Flower 1.35.0, git repo present). Two DeprecationWarnings from typer/click inside Flower's dependencies; harmless, not our code. (`requirements-lock.txt` committed; no editable-install line in it). Next: confirm Framing A (section 2), then Step 1 (data download scripts, C-MAPSS loader, windowing, per-node splits).
+- 2026-11-08: Step 0 DONE. Repo pushed to GitHub; CI run succeeded (owner reports two warnings, same typer/click deprecations as locally); `.egg-info` removed from git and `*.egg-info/`, `build/`, `dist/` added to `.gitignore`. Exit criterion met: clean install, `pytest` passes, no data tracked in git. Next: confirm Framing A, then Step 1.
