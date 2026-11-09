@@ -18,6 +18,9 @@ dependencies = [
 dev = [
     "pytest>=8",
 ]
+analysis = [
+    "matplotlib>=3.8",
+]
 
 [tool.setuptools]
 py-modules = []  # no installable package yet; code is added from Step 1
