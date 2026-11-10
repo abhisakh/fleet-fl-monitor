@@ -76,3 +76,55 @@ What to keep in mind when generating the federated training and the control-laye
 - **Injected sensor drift on a trending sensor looks like real wear.** Record sensor, size and start round of every injected fault as ground truth.
 
 Checks still to do: raw rows around the possible anomalies; distinct values per operating condition for sensors 5, 6, 10, 16; per-engine rising versus falling counts per sensor and subset.
+
+## Per-engine trends, node sizes and checks (owner's run of `explore.py`, 2026-11-08)
+
+Correction to the table above: its notes such as "rises in all subsets" describe the pooled correlation. Per engine, only sensors 2, 3, 4, 11 and 17 rise for every engine in every subset. Sensors 8 and 13 rise for most engines. Sensors 9 and 14 are mixed. The counts below come from the printed table of the run (not read from a plot).
+
+Counts are engines that rise / fall / stay flat from early to late life (mean of the first 30 cycles versus mean of the last 30 cycles, per-condition z-units, threshold 0.5), training engines only:
+
+| Sensor | FD001 (100) | FD002 (260) | FD003 (100) | FD004 (249) |
+|---|---|---|---|---|
+| 1 | 0/0/100 | 0/0/260 | 0/0/100 | 0/0/249 |
+| 2 | 100/0/0 | 260/0/0 | 100/0/0 | 249/0/0 |
+| 3 | 100/0/0 | 260/0/0 | 100/0/0 | 249/0/0 |
+| 4 | 100/0/0 | 260/0/0 | 100/0/0 | 249/0/0 |
+| 5 | 0/0/100 | 0/0/260 | 0/0/100 | 0/0/249 |
+| 6 | 22/0/78 | 239/0/21 | 1/9/90 | 6/20/223 |
+| 7 | 0/100/0 | 0/259/1 | 44/36/20 | 101/57/91 |
+| 8 | 94/0/6 | 203/0/57 | 91/0/9 | 186/5/58 |
+| 9 | 57/7/36 | 148/24/88 | 74/9/17 | 187/14/48 |
+| 10 | 0/0/100 | 27/29/204 | 44/0/56 | 101/1/147 |
+| 11 | 100/0/0 | 260/0/0 | 100/0/0 | 249/0/0 |
+| 12 | 0/100/0 | 0/260/0 | 44/28/28 | 101/54/94 |
+| 13 | 96/0/4 | 203/0/57 | 91/0/9 | 188/6/55 |
+| 14 | 50/24/26 | 131/61/68 | 70/15/15 | 177/31/41 |
+| 15 | 100/0/0 | 260/0/0 | 56/44/0 | 148/101/0 |
+| 16 | 0/0/100 | 25/0/235 | 0/0/100 | 32/0/217 |
+| 17 | 100/0/0 | 260/0/0 | 100/0/0 | 249/0/0 |
+| 18 | 0/0/100 | 0/0/260 | 0/0/100 | 0/0/249 |
+| 19 | 0/0/100 | 0/0/260 | 0/0/100 | 0/0/249 |
+| 20 | 0/100/0 | 0/259/1 | 44/56/0 | 101/148/0 |
+| 21 | 0/100/0 | 0/260/0 | 44/56/0 | 101/148/0 |
+
+What the counts show:
+- **Two engine groups in FD003 and FD004.** Sensors 7, 10, 12, 20, 21 have the same group size (44 rising in FD003, 101 in FD004), and sensor 15 is the mirror image (56 and 148 rising). FD003 splits 44 / 56 and FD004 splits 101 / 148 engines. Reading, not verified: the groups are the two fault modes (HPC and fan degradation), and the larger group behaves like FD001 (single HPC fault mode). Not verified: that the same engines form the group on every sensor, since only the counts agree. Group labels are not in the data. A label derived from late-life trends uses future information: use it for analysis only, never as a model input.
+- **FD001 and FD002 are one-directional** on sensors 7, 12, 15, 20, 21 (every engine moves the same way).
+- **Sensor 6** rises for 239 of 260 FD002 engines and **sensor 10** marks the group in FD003/FD004. Both stay out of the working set for now; test adding them as ablations.
+
+Node sizes (sliding windows, stride 1; test engines shorter than the window need a padding rule):
+
+| Subset | Train engines | Train rows | Test engines | Test rows | Train windows L=30 | Test engines shorter than 30 | Train windows L=80 | Test engines shorter than 80 |
+|---|---|---|---|---|---|---|---|---|
+| FD001 | 100 | 20,631 | 100 | 13,096 | 17,731 | 0 | 12,731 | 23 |
+| FD002 | 260 | 53,759 | 259 | 33,991 | 46,219 | 6 | 33,219 | 71 |
+| FD003 | 100 | 24,720 | 100 | 16,596 | 21,820 | 0 | 16,820 | 14 |
+| FD004 | 249 | 61,249 | 248 | 41,214 | 54,028 | 11 | 41,578 | 42 |
+
+With L=30, 17 of 707 test engines are too short; with L=80 it is 150 of 707 (21 percent). Decision for sub-step 1d.
+
+Operating conditions: FD002 and FD004 have 6 conditions, and the condition changes in 74 to 91 percent of consecutive cycles (median 82.5 and 82.4 percent). Reading: the condition is drawn at random each cycle (the expected rate for independent draws with the audited condition shares is about 82.5 percent). Every test row's condition was seen in training (0 unseen rows).
+
+Train versus test, first 30 cycles: KS statistic at most 0.12 for every sensor (largest FD003 sensor 9, 0.12; sensor 14, 0.10). No sign of a train-test shift in the healthy phase.
+
+Pooled correlation check: the printed Spearman table equals the values read from the plot titles in the table above (checked 2026-11-08).
