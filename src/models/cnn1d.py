@@ -55,5 +55,16 @@ class CNN1D(nn.Module):
         return self.head(h).squeeze(1)  # (batch,)
 
 
+def build_model(cfg: CNNConfig = CNNConfig(), seed: int = 0) -> CNN1D:
+    """Create a CNN1D whose initial weights depend only on `seed` (not on earlier RNG use).
+
+    Use this instead of CNN1D(cfg) in experiments, so that repeat runs and the three settings
+    (local-only, centralized, federated) can start from identical weights. It reseeds torch's
+    global generator as a side effect.
+    """
+    torch.manual_seed(seed)
+    return CNN1D(cfg)
+
+
 def n_parameters(model: nn.Module) -> int:
     return sum(p.numel() for p in model.parameters())

@@ -12,6 +12,7 @@ dependencies = [
     "flwr[simulation]==1.35.0",
     "numpy>=2.0.2,<3",
     "pandas>=2.2.3",
+    "torch>=2.4,<3",
 ]
 
 [project.optional-dependencies]
