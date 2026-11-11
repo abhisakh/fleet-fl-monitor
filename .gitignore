@@ -1,6 +1,7 @@
 # Data (never commit)
 data/raw/
 data/processed/
+design.md
 
 # Results and tracking
 results/
