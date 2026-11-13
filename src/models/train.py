@@ -18,6 +18,7 @@ from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
 from .cnn1d import TARGET_SCALE
+from .metrics import mae, rmse, summarize  # noqa: F401  (rmse and mae stay importable from here)
 
 
 @dataclass(frozen=True)
@@ -69,17 +70,9 @@ def predict(model: nn.Module, X: np.ndarray, device: str = "cpu", batch_size: in
     return np.concatenate(out) * TARGET_SCALE if out else np.zeros(0)
 
 
-def rmse(pred: np.ndarray, true: np.ndarray) -> float:
-    return float(np.sqrt(np.mean((np.asarray(pred, float) - np.asarray(true, float)) ** 2)))
-
-
-def mae(pred: np.ndarray, true: np.ndarray) -> float:
-    return float(np.mean(np.abs(np.asarray(pred, float) - np.asarray(true, float))))
-
-
 def evaluate(model: nn.Module, X: np.ndarray, y_true: np.ndarray, device: str = "cpu") -> dict:
-    pred = predict(model, X, device)
-    return {"rmse": rmse(pred, y_true), "mae": mae(pred, y_true), "n": int(len(y_true))}
+    """RMSE, MAE, NASA score (sum and per sample) and sample count, in cycles."""
+    return summarize(predict(model, X, device), y_true)
 
 
 def fit(model: nn.Module, X_train, y_train, X_val, y_val, cfg: TrainConfig = TrainConfig(), device: str = "cpu") -> dict:
