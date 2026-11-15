@@ -3,7 +3,6 @@
 No NASA data is needed, so these run in CI. They need torch.
 """
 
-import dataclasses
 import json
 
 import numpy as np
