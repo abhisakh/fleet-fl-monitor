@@ -182,6 +182,7 @@ def run_fedavg(
     log=None,
     participants: list[str] | None = None,
     diagnostics: bool = False,
+    evaluate_last: bool = False,
 ) -> tuple[dict, Weights]:
     """Run FedAvg on the participating nodes and evaluate the best round's global model on EVERY node.
 
@@ -224,6 +225,7 @@ def run_fedavg(
             if tcfg.patience and since >= tcfg.patience:
                 stopped_early = True
                 break
+    last_eval = {t: evaluate_on_node(model, nodes[t]) for t in all_names} if evaluate_last else None
     set_weights(model, best_w)
     result = {
         "seed": fcfg.seed,
@@ -240,18 +242,20 @@ def run_fedavg(
     }
     if diagnostics:
         result["diagnostics"] = diag
+    if evaluate_last:  # the global model of the LAST round run (for fixed-round experiments), next to the best round in "on"
+        result["on_last"] = last_eval
     return result, best_w
 
 
 def run_experiment(
     nodes, seeds, fcfg: FedConfig, tcfg: T.TrainConfig, ccfg: CNNConfig, log=None,
-    participants: list[str] | None = None, diagnostics: bool = False,
+    participants: list[str] | None = None, diagnostics: bool = False, evaluate_last: bool = False,
 ) -> list[dict]:
     runs = []
     for seed in seeds:
         res, _ = run_fedavg(
             nodes, dataclasses.replace(fcfg, seed=seed), tcfg, ccfg, log=None,
-            participants=participants, diagnostics=diagnostics,
+            participants=participants, diagnostics=diagnostics, evaluate_last=evaluate_last,
         )
         runs.append(res)
         if log:

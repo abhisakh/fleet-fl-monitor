@@ -65,6 +65,7 @@ class NodeData:
     cond_keys: list  # operating-condition keys, in the order of the stats below
     cond_mean: np.ndarray  # (n_conditions, n_features)
     cond_std: np.ndarray
+    faults: object = None  # ground truth (DataFrame) of faults injected into the TRAINING engines; experiments only, never saved
 
 
 # ------------------------------------------------------------------ labels (1c)
@@ -137,7 +138,54 @@ def _engine_windows(z: np.ndarray, rows: np.ndarray, raw: np.ndarray, cap: int, 
     return x, np.minimum(y_raw, cap).astype(np.float32), y_raw, np.concatenate(us)
 
 
-def build_node(subset: str, cfg: PrepConfig = PrepConfig(), raw_dir: Path | None = None) -> NodeData:
+def _inject_into_training_engines(train, raw_rul, feats, tr_units, cond_all, injector, seed):
+    """Apply an engine-level injector (see faults/engine_faults.py) to the node's TRAINING engines only.
+
+    This is the hook for the damage experiments (design.md Step 5): the corrupted engines then go through
+    normalisation, windowing and local training like any other engine, which is what happens when Gate 1
+    misses a fault. The injector gets the same table layout as in `loader.extract` (unit, cycle, settings,
+    features as float, condition, rul) and may change sensor values and the RUL label of the engines it is
+    given. Validation engines, the row order and the columns must stay as they are (checked). Returns
+    (modified train table, modified raw RUL labels, truth table).
+    """
+    table = train[["unit", "cycle", *cmapss.SETTING_COLS, *feats]].copy()
+    table[feats] = table[feats].astype("float64")
+    table["condition"] = cond_all.to_numpy()
+    table["rul"] = raw_rul.to_numpy()
+    new, truth = injector(table.copy(), np.asarray(tr_units), np.random.default_rng(seed))
+    if list(new.columns) != list(table.columns) or len(new) != len(table):
+        raise ValueError("the injector changed the columns or the number of rows")
+    if not (np.array_equal(new["unit"].to_numpy(), table["unit"].to_numpy())
+            and np.array_equal(new["cycle"].to_numpy(), table["cycle"].to_numpy())):
+        raise ValueError("the injector changed the row order")
+    held_out = ~table["unit"].isin(tr_units).to_numpy()
+    if not new.loc[held_out].equals(table.loc[held_out]):
+        raise ValueError("the injector changed validation engines; it may only change training engines")
+    if len(truth) and not set(int(u) for u in truth["unit"]).issubset(set(int(u) for u in tr_units)):
+        raise ValueError("the injector reports faults on engines that are not training engines")
+    train = train.copy()
+    train[feats] = new[feats].to_numpy()
+    return train, pd.Series(new["rul"].to_numpy(), index=train.index), truth
+
+
+def build_node(
+    subset: str,
+    cfg: PrepConfig = PrepConfig(),
+    raw_dir: Path | None = None,
+    injector=None,
+    inject_seed: int = 0,
+    fit_stats_on: str = "modified",
+) -> NodeData:
+    """One node's datasets. With the defaults nothing changes.
+
+    `injector` (optional, damage experiments only): an engine-level fault injector applied to the node's
+    TRAINING engines before normalisation and windowing; the ground truth is returned in `NodeData.faults`.
+    Validation and test engines are never modified. `fit_stats_on` says where the per-condition mean and std
+    come from when an injector is used: "modified" (default: the node normalises whatever data it has, faults
+    included) or "clean" (the statistics of the unmodified training engines, a sensitivity check).
+    """
+    if fit_stats_on not in ("modified", "clean"):
+        raise ValueError(f"fit_stats_on must be 'modified' or 'clean', got {fit_stats_on!r}")
     feats = list(cfg.features)
     train = cmapss.load_split(subset, "train", raw_dir).sort_values(["unit", "cycle"]).reset_index(drop=True)
     test = cmapss.load_split(subset, "test", raw_dir).sort_values(["unit", "cycle"]).reset_index(drop=True)
@@ -152,7 +200,15 @@ def build_node(subset: str, cfg: PrepConfig = PrepConfig(), raw_dir: Path | None
     # operating-condition ids and statistics come from the TRAIN engines only
     cond_fit, cond_train_all = condition_ids(fit_rows, train)
     _, cond_test = condition_ids(fit_rows, test)
-    mu, sd = fit_condition_stats(fit_rows[feats], cond_fit)
+    faults = None
+    fit_values = fit_rows[feats]  # the unmodified training engines
+    if injector is not None:
+        train, raw_rul, faults = _inject_into_training_engines(
+            train, raw_rul, feats, tr_units, cond_train_all, injector, inject_seed
+        )
+        if fit_stats_on == "modified":
+            fit_values = train.loc[fit_rows.index, feats]
+    mu, sd = fit_condition_stats(fit_values, cond_fit)
     z_train = apply_condition_stats(train[feats], cond_train_all, mu, sd)
     z_test = apply_condition_stats(test[feats], cond_test, mu, sd)
 
@@ -191,6 +247,7 @@ def build_node(subset: str, cfg: PrepConfig = PrepConfig(), raw_dir: Path | None
         n_obs_test=np.array(n_obs),
         cond_keys=[int(k) for k in mu.index],
         cond_mean=mu.to_numpy(), cond_std=sd.to_numpy(),
+        faults=faults,
     )
 
 

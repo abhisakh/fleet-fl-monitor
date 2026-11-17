@@ -24,6 +24,11 @@ regression) fitted on the OTHER folds, and the thresholds are set on these out-o
 it (v1) the statistics come from all calibration engines, the same engines that set the thresholds, so
 the thresholds are optimistic for new engines; only the R4 regression was cross-fitted in v1.
 
+Threshold rule (`GateConfig.threshold`): "quantile" is the plain empirical quantile of the calibration scores;
+"conformal" takes the ceil((n+1)(1-alpha))-th smallest score (split-conformal order statistic, capped at
+the maximum). With few calibration engines the plain quantile is too low: in simulation with 80 clean
+Gaussian engines it flags about 6 percent hard instead of about 2 (design.md section 11).
+
 What Gate 1 says: this engine's data disagrees with the node's own history or with the physics.
 It cannot tell a malicious node from a faulty sensor; a consistent shift of all sensors with matching
 labels would pass it. The label rule is specific to C-MAPSS. Calibration engines must be clean.
@@ -31,6 +36,7 @@ labels would pass it. The label rule is specific to C-MAPSS. Calibration engines
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -57,6 +63,7 @@ class GateConfig:
     q_hi: float = 0.999
     folds: int = 5  # engine folds for the cross-fitted calibration scores
     crossfit_all: bool = True  # True: all statistics cross-fitted (v2); False: only the R4 regression (v1)
+    threshold: str = "quantile"  # "quantile": empirical quantile of the calibration scores; "conformal": see module docstring
     ridge: float = 1e-6
 
 
@@ -189,14 +196,21 @@ def _raw_scores(model: GateModel, x: np.ndarray, cond: np.ndarray, reg: dict | N
     return out
 
 
-def _q(values: np.ndarray, p: float, default: float) -> float:
-    return float(np.quantile(values, p)) if len(values) else default
+def _q(values: np.ndarray, p: float, default: float, method: str = "quantile") -> float:
+    if not len(values):
+        return default
+    if method == "conformal":
+        v = np.sort(np.asarray(values, dtype=float))
+        return float(v[min(math.ceil((len(v) + 1) * p), len(v)) - 1])
+    return float(np.quantile(values, p))
 
 
 # ------------------------------------------------------------------ calibration
 def fit_gate(table: pd.DataFrame, calib_units, sensors, cfg: GateConfig = GateConfig()) -> GateModel:
     """Calibrate Gate 1 on CLEAN calibration engines of one node (raw table from `loader.extract`)."""
     sensors = list(sensors)
+    if cfg.threshold not in ("quantile", "conformal"):
+        raise ValueError("threshold must be 'quantile' or 'conformal'")
     eng = _engine_arrays(table, calib_units, sensors)
     if len(eng) < 2 * cfg.folds:
         raise ValueError(f"need at least {2 * cfg.folds} calibration engines, got {len(eng)}")
@@ -230,16 +244,16 @@ def fit_gate(table: pd.DataFrame, calib_units, sensors, cfg: GateConfig = GateCo
     f1, run, d3, r4 = (np.array(a) for a in (f1, run, d3, r4))
 
     model.stuck_len = np.maximum(cfg.min_stuck, run.max(axis=0) + 1)
-    model.thr1 = max(_q(f1.max(axis=1), 1 - cfg.budget / 2, 0.0), cfg.min_out_frac)
+    model.thr1 = max(_q(f1.max(axis=1), 1 - cfg.budget / 2, 0.0, cfg.threshold), cfg.min_out_frac)
     model.scale3 = np.maximum(np.quantile(d3, 0.95, axis=0), 1e-9)
-    model.thr3 = _q((d3 / model.scale3).max(axis=1), 1 - cfg.budget / 2, np.inf)
+    model.thr3 = _q((d3 / model.scale3).max(axis=1), 1 - cfg.budget / 2, np.inf, cfg.threshold)
     model.scale4 = np.maximum(np.quantile(r4, 0.95, axis=0), 1e-9)
-    model.thr4 = _q((r4 / model.scale4).max(axis=1), 1 - cfg.review_budget, np.inf)
+    model.thr4 = _q((r4 / model.scale4).max(axis=1), 1 - cfg.review_budget, np.inf, cfg.threshold)
     n = cfg.early_cycles
     if l5:
         l5 = np.array(l5)
         model.scale5 = np.maximum(np.quantile(l5, 0.95, axis=0), 1e-9)
-        model.thr5 = _q((l5 / model.scale5).max(axis=1), 1 - cfg.review_budget, np.inf)
+        model.thr5 = _q((l5 / model.scale5).max(axis=1), 1 - cfg.review_budget, np.inf, cfg.threshold)
         trend = np.array(trend)
         model.trend_bound = (trend.min(axis=0) - cfg.trend_slack * trend.std(axis=0)) if trend.shape[1] else np.zeros(0)
         model.cal_early_z = np.concatenate(

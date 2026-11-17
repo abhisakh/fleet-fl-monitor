@@ -36,7 +36,11 @@ from loader.prep import PrepConfig
 from monitor.node_gate import GateConfig, fit_gate, flag_engines
 
 SENSORS = list(PrepConfig().features)
-GATES = {"v1": dataclasses.replace(GateConfig(), crossfit_all=False), "v2": GateConfig()}
+GATES = {
+    "v1": dataclasses.replace(GateConfig(), crossfit_all=False),
+    "v2": GateConfig(),
+    "v1c": dataclasses.replace(GateConfig(), crossfit_all=False, threshold="conformal"),
+}
 MDS_LEVEL = 0.9
 
 
@@ -141,7 +145,7 @@ def main(subsets=cmapss.SUBSETS, first_split: int = 5, n_splits: int = 5, share:
     print("# Gate 1 readiness check, v1 against v2 (numbers only)\n")
     print(f"engine splits {first_split} to {first_split + n_splits - 1} per node; share of score engines injected: {share}; "
           f"budget {GATES['v2'].budget} (hard), {GATES['v2'].review_budget} (per review rule); "
-          f"v1 = only the R4 regression cross-fitted, v2 = all statistics cross-fitted\n")
+          f"v1 = only the R4 regression cross-fitted, v2 = all statistics cross-fitted, v1c = v1 with conformal thresholds\n")
 
     print("## Clean engines flagged hard (per (engine, split) scoring; an engine can be scored in several splits)\n")
     rows = []
