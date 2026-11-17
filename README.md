@@ -66,3 +66,15 @@ Instead of pooling (which erases when a spike occurred), the model flattens the 
 | **Hidden** | `Linear(1920, 64)` + `ReLU` | `(B, 1920)` | `(B, 64)` | `(1920 × 64) + 64` | `122,944` |
 | **Output** | `Linear(64, 1)` + `squeeze(1)` | `(B, 64)` | `(B,)` | `(64 × 1) + 1` | `65` |
 | **Total** | **Full `CNN1D` Model** | `(B, 30, 14)` | `(B,)` | `2,272 + 10,304 + 122,944 + 65` | **`135,585`** |
+
+<img width="1408" height="768" alt="Gemini_Generated_Image_m52t1lm52t1lm52t" src="https://github.com/user-attachments/assets/ed4ec2b0-efab-4922-abf1-eeb248dd9b32" />
+<img width="1408" height="768" alt="Gemini_Generated_Image_2uy6ab2uy6ab2uy6" src="https://github.com/user-attachments/assets/b3aaf424-eb97-4bd3-b834-728b9c3dc0ad" />
+<img width="1408" height="768" alt="Gemini_Generated_Image_t8t9cxt8t9cxt8t9" src="https://github.com/user-attachments/assets/984798f9-53d6-414d-acee-f86915f10411" />
+<img width="1408" height="768" alt="Gemini_Generated_Image_ijvnhgijvnhgijvn" src="https://github.com/user-attachments/assets/92b56dc2-7a85-4255-b0b0-0dcebb584063" />
+
+
+
+
+
+
+
