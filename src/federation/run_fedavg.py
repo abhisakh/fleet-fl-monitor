@@ -127,7 +127,9 @@ def main(
                 "fed_config": dataclasses.asdict(fcfg),
                 "train_config": dataclasses.asdict(tcfg),
                 "cnn_config": dataclasses.asdict(ccfg),
-                "baseline_file": str(baseline) if base_runs else None,
+                # the file NAME, not its absolute path: the run JSONs are tracked in git, so a
+                # stored absolute path would be both machine-specific and a local path leak
+                "baseline_file": baseline.name if base_runs else None,
                 "seeds": seeds,
                 "runs": runs,
             },

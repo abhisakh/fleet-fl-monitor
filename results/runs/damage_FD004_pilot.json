@@ -1,0 +1,405 @@
+{
+ "created": "2026-11-17 16:43:55",
+ "node": "FD004",
+ "shares": [
+  0.4
+ ],
+ "faults": [
+  "oor12",
+  "stuck50",
+  "label10",
+  "offset4",
+  "gain16"
+ ],
+ "specs": {
+  "oor12": [
+   "out_of_range",
+   12.0
+  ],
+  "stuck50": [
+   "stuck",
+   0.5
+  ],
+  "label10": [
+   "label_shift",
+   10.0
+  ],
+  "offset4": [
+   "offset_step",
+   4.0
+  ],
+  "gain16": [
+   "gain_error",
+   1.6
+  ]
+ },
+ "fit_stats_on": "modified",
+ "material_threshold": 0.5,
+ "fed_config": {
+  "rounds": 30,
+  "local_epochs": 1,
+  "seed": 0
+ },
+ "train_config": {
+  "epochs": 30,
+  "batch_size": 128,
+  "lr": 0.0003,
+  "weight_decay": 0.0001,
+  "patience": 0,
+  "seed": 0
+ },
+ "cnn_config": {
+  "n_features": 14,
+  "window": 30,
+  "channels": [
+   32,
+   64
+  ],
+  "kernel": 5,
+  "hidden": 64,
+  "dropout": 0.3
+ },
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "results": {
+  "clean": [
+   {
+    "last": {
+     "all": 17.78362748931898,
+     "faulty_node": 18.533518719697824,
+     "others": 17.364987444117755
+    },
+    "best": {
+     "all": 16.417628314682766,
+     "faulty_node": 17.564595440252955,
+     "others": 15.763226977164507
+    },
+    "best_round": 12,
+    "rounds_run": 30,
+    "val_last": 18.758202480574948,
+    "val_best": 18.037929669503722,
+    "corrupted_engines": 0,
+    "touched_windows": 0.0
+   },
+   {
+    "last": {
+     "all": 18.38938436984676,
+     "faulty_node": 18.322307579105857,
+     "others": 18.42552468535133
+    },
+    "best": {
+     "all": 16.692296513407427,
+     "faulty_node": 17.291445209053276,
+     "others": 16.35944505857844
+    },
+    "best_round": 10,
+    "rounds_run": 30,
+    "val_last": 18.85492572490413,
+    "val_best": 17.92035051199052,
+    "corrupted_engines": 0,
+    "touched_windows": 0.0
+   },
+   {
+    "last": {
+     "all": 18.673803279922392,
+     "faulty_node": 18.512532337625462,
+     "others": 18.760361905325574
+    },
+    "best": {
+     "all": 16.867950140145293,
+     "faulty_node": 18.153738128404004,
+     "others": 16.130640267870564
+    },
+    "best_round": 9,
+    "rounds_run": 30,
+    "val_last": 19.405029845073475,
+    "val_best": 18.46496073745083,
+    "corrupted_engines": 0,
+    "touched_windows": 0.0
+   }
+  ],
+  "oor12@0.4": [
+   {
+    "last": {
+     "all": 17.17833870469294,
+     "faulty_node": 16.961616735634944,
+     "others": 17.29430460323873
+    },
+    "best": {
+     "all": 15.907694830501162,
+     "faulty_node": 16.278405030721515,
+     "others": 15.70375716617701
+    },
+    "best_round": 12,
+    "rounds_run": 30,
+    "val_last": 18.49210671099733,
+    "val_best": 17.22139540841514,
+    "corrupted_engines": 80,
+    "touched_windows": 0.40439447897027675
+   },
+   {
+    "last": {
+     "all": 17.61850115103357,
+     "faulty_node": 17.303875895508753,
+     "others": 17.7861790016148
+    },
+    "best": {
+     "all": 16.90129854271639,
+     "faulty_node": 16.642016986069223,
+     "others": 17.039748038478272
+    },
+    "best_round": 15,
+    "rounds_run": 30,
+    "val_last": 18.36769218100389,
+    "val_best": 17.496560955931766,
+    "corrupted_engines": 80,
+    "touched_windows": 0.38379535879710447
+   },
+   {
+    "last": {
+     "all": 18.397943487180658,
+     "faulty_node": 17.949486885290806,
+     "others": 18.635756723847816
+    },
+    "best": {
+     "all": 16.644590015625425,
+     "faulty_node": 16.989314277856344,
+     "others": 16.45532898569612
+    },
+    "best_round": 10,
+    "rounds_run": 30,
+    "val_last": 19.258860794338553,
+    "val_best": 17.576954271853626,
+    "corrupted_engines": 80,
+    "touched_windows": 0.4077694760607965
+   }
+  ],
+  "stuck50@0.4": [
+   {
+    "last": {
+     "all": 21.46201941652163,
+     "faulty_node": 23.350585462853076,
+     "others": 20.3688836049959
+    },
+    "best": {
+     "all": 20.12740748710217,
+     "faulty_node": 23.472790284587713,
+     "others": 18.063886447850983
+    },
+    "best_round": 9,
+    "rounds_run": 30,
+    "val_last": 22.41386950320541,
+    "val_best": 20.540462093547088,
+    "corrupted_engines": 80,
+    "touched_windows": 0.40439447897027675
+   },
+   {
+    "last": {
+     "all": 24.283483477666127,
+     "faulty_node": 27.571900781569404,
+     "others": 22.305909565263264
+    },
+    "best": {
+     "all": 21.663074848626316,
+     "faulty_node": 23.62824450799932,
+     "others": 20.52313075489207
+    },
+    "best_round": 5,
+    "rounds_run": 30,
+    "val_last": 24.90295741388578,
+    "val_best": 22.123814367484837,
+    "corrupted_engines": 80,
+    "touched_windows": 0.38379535879710447
+   },
+   {
+    "last": {
+     "all": 21.80661014749912,
+     "faulty_node": 23.30244327446366,
+     "others": 20.95401709582902
+    },
+    "best": {
+     "all": 20.211155048401125,
+     "faulty_node": 19.975425476466874,
+     "others": 20.337383979717195
+    },
+    "best_round": 6,
+    "rounds_run": 30,
+    "val_last": 22.438010052760315,
+    "val_best": 20.460442225904668,
+    "corrupted_engines": 80,
+    "touched_windows": 0.4077694760607965
+   }
+  ],
+  "label10@0.4": [
+   {
+    "last": {
+     "all": 18.259967225701953,
+     "faulty_node": 19.038097330755132,
+     "others": 17.825410724813427
+    },
+    "best": {
+     "all": 16.36393277593982,
+     "faulty_node": 17.32913233046219,
+     "others": 15.817942021840038
+    },
+    "best_round": 9,
+    "rounds_run": 30,
+    "val_last": 19.41997661031232,
+    "val_best": 18.072146263169806,
+    "corrupted_engines": 80,
+    "touched_windows": 0.40439447897027675
+   },
+   {
+    "last": {
+     "all": 18.404370180917137,
+     "faulty_node": 17.883768805891847,
+     "others": 18.67961717075008
+    },
+    "best": {
+     "all": 16.676786576336696,
+     "faulty_node": 17.02312817113519,
+     "others": 16.486629192307014
+    },
+    "best_round": 10,
+    "rounds_run": 30,
+    "val_last": 19.121311787326338,
+    "val_best": 17.851322463264083,
+    "corrupted_engines": 80,
+    "touched_windows": 0.38379535879710447
+   },
+   {
+    "last": {
+     "all": 19.021625126046697,
+     "faulty_node": 18.60540215707107,
+     "others": 19.242766565846345
+    },
+    "best": {
+     "all": 16.944241811486204,
+     "faulty_node": 18.406547451570535,
+     "others": 16.098974744868833
+    },
+    "best_round": 9,
+    "rounds_run": 30,
+    "val_last": 19.61789211892408,
+    "val_best": 18.576150432019524,
+    "corrupted_engines": 80,
+    "touched_windows": 0.4077694760607965
+   }
+  ],
+  "offset4@0.4": [
+   {
+    "last": {
+     "all": 16.735128054372908,
+     "faulty_node": 17.45744424057101,
+     "others": 16.331568808249976
+    },
+    "best": {
+     "all": 16.17847249981896,
+     "faulty_node": 17.382546732215257,
+     "others": 15.489004789718896
+    },
+    "best_round": 14,
+    "rounds_run": 30,
+    "val_last": 17.973812045295283,
+    "val_best": 17.76967614269408,
+    "corrupted_engines": 80,
+    "touched_windows": 0.40439447897027675
+   },
+   {
+    "last": {
+     "all": 18.44308314994097,
+     "faulty_node": 17.548075232253904,
+     "others": 18.9090407458458
+    },
+    "best": {
+     "all": 16.833818225372532,
+     "faulty_node": 17.276299494662144,
+     "others": 16.589833177853563
+    },
+    "best_round": 6,
+    "rounds_run": 30,
+    "val_last": 19.007135850986824,
+    "val_best": 18.00345014412742,
+    "corrupted_engines": 80,
+    "touched_windows": 0.38379535879710447
+   },
+   {
+    "last": {
+     "all": 18.293519014386316,
+     "faulty_node": 18.180927819157088,
+     "others": 18.354065199926566
+    },
+    "best": {
+     "all": 16.867317355472153,
+     "faulty_node": 16.837034501765686,
+     "others": 16.8836567313003
+    },
+    "best_round": 8,
+    "rounds_run": 30,
+    "val_last": 19.69580836303347,
+    "val_best": 18.101692108711458,
+    "corrupted_engines": 80,
+    "touched_windows": 0.4077694760607965
+   }
+  ],
+  "gain16@0.4": [
+   {
+    "last": {
+     "all": 18.333007028991602,
+     "faulty_node": 18.484896774113434,
+     "others": 18.25041422902369
+    },
+    "best": {
+     "all": 15.966901964238971,
+     "faulty_node": 17.20056611991005,
+     "others": 15.258899669769033
+    },
+    "best_round": 9,
+    "rounds_run": 30,
+    "val_last": 19.224679551265663,
+    "val_best": 17.79416082487525,
+    "corrupted_engines": 80,
+    "touched_windows": 0.40439447897027675
+   },
+   {
+    "last": {
+     "all": 17.956634249094616,
+     "faulty_node": 18.302003737822204,
+     "others": 17.767236006079848
+    },
+    "best": {
+     "all": 16.962767248198908,
+     "faulty_node": 17.169817958760337,
+     "others": 16.84983804372858
+    },
+    "best_round": 16,
+    "rounds_run": 30,
+    "val_last": 18.57343005260652,
+    "val_best": 17.584206992832396,
+    "corrupted_engines": 80,
+    "touched_windows": 0.38379535879710447
+   },
+   {
+    "last": {
+     "all": 18.664288095070635,
+     "faulty_node": 18.08578342751333,
+     "others": 18.969517182179253
+    },
+    "best": {
+     "all": 16.632991318948235,
+     "faulty_node": 17.451848721751798,
+     "others": 16.173315999911566
+    },
+    "best_round": 10,
+    "rounds_run": 30,
+    "val_last": 19.284651334911867,
+    "val_best": 18.065309820690977,
+    "corrupted_engines": 80,
+    "touched_windows": 0.4077694760607965
+   }
+  ]
+ }
+}

@@ -1,10 +1,11 @@
 # Data (never commit)
 data/raw/
 data/processed/
-#design.md
 
-# Results and tracking
-results/
+# Results: the run JSONs ARE the evidence behind every number in design.md, so they are tracked.
+# The exploratory plots and any tracking output are not.
+results/*
+!results/runs/
 mlruns/
 wandb/
 

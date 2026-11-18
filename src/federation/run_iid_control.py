@@ -293,7 +293,8 @@ def main(
         "train_config": dataclasses.asdict(tcfg),
         "cnn_config": dataclasses.asdict(ccfg),
         "split_seed": split_seed,
-        "noniid_file": str(noniid) if noniid_runs else None,
+        # the file NAME, not its absolute path: the run JSONs are tracked in git
+        "noniid_file": noniid.name if noniid_runs else None,
         "settings_differ_from_noniid": differences,
         "seeds": seeds,
         "runs": runs,

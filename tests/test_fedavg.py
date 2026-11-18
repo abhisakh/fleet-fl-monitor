@@ -5,6 +5,7 @@ No NASA data is needed, so these run in CI. They need torch.
 
 import dataclasses
 import json
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -196,6 +197,9 @@ def test_runner_with_and_without_a_baseline_file(nodes, tmp_path, capsys):
     out = capsys.readouterr().out
     data = json.loads(path.read_text())
     assert data["seeds"] == [0] and len(data["runs"]) == 1 and data["baseline_file"] is not None
+    # the run JSONs are tracked in git, so a stored absolute path would be machine-specific and
+    # would leak the local path: only the file name is stored
+    assert data["baseline_file"] == Path(base).name and "/" not in data["baseline_file"]
     assert "FedAvg (plain PyTorch reference)" in out
     for col in ("local_rmse", "fedavg_rmse", "pooled_rmse", "fedavg_val_degradation", "Pooled validation RMSE per round"):
         assert col in out
